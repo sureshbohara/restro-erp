@@ -1,0 +1,6 @@
+import{j as e,R as n,x}from"./app-BZCoYnCm.js";import{c}from"./createLucideIcon-B11iy5H2.js";/**
+ * @license lucide-react v0.408.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const l=c("ChevronRight",[["path",{d:"m9 18 6-6-6-6",key:"mthhwq"}]]);function o({title:h,subTitle:t,breadcrumbItems:r=[]}){return e.jsx("div",{className:"mb-3",children:e.jsx("nav",{"aria-label":"breadcrumb",children:e.jsxs("ol",{className:"flex items-center space-x-1.5 text-sm text-gray-500 dark:text-gray-400 list-none p-0 m-0 flex-wrap",children:[r.map((a,s)=>e.jsxs(n.Fragment,{children:[e.jsx("li",{className:"hover:text-gray-700 dark:hover:text-gray-300 transition-colors",children:a.href?e.jsx(x,{href:a.href,className:"hover:text-green-600 dark:hover:text-green-400 font-medium",children:a.label}):e.jsx("span",{children:a.label})}),s<r.length-1&&e.jsx("li",{className:"text-gray-400 dark:text-gray-600",children:e.jsx(l,{className:"w-4 h-4"})})]},s)),t&&e.jsxs(e.Fragment,{children:[r.length>0&&e.jsx("li",{className:"text-gray-400 dark:text-gray-600",children:e.jsx(l,{className:"w-4 h-4"})}),e.jsx("li",{className:"text-green-600 dark:text-green-400 font-medium","aria-current":"page",children:t})]})]})})})}export{o as B,l as C};
