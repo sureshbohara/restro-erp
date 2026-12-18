@@ -130,8 +130,6 @@ class OrderController extends Controller
     }
 
 
-    
-
 
     public function cancel(Request $request, Order $order)
     {
@@ -156,7 +154,6 @@ class OrderController extends Controller
     }
 
 
-
     private function getMenuItems(): array
     {
         return MenuItem::query()
@@ -169,11 +166,9 @@ class OrderController extends Controller
                 'sku'       => $item->sku,
                 'price'     => $item->price,
                 'is_veg'    => $item->is_veg,
+                'image_url'    => $item->image_url,
                 'category'  => $item->category
                     ? ['name' => $item->category->name]
-                    : null,
-                'image_url' => $item->image
-                    ? asset('storage/' . $item->image)
                     : null,
             ])
             ->all();

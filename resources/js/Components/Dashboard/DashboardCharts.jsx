@@ -1,91 +1,80 @@
 import React from 'react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar, Cell, PieChart, Pie } from 'recharts';
 
-export default function DashboardCharts({ salesTrend = [], orderTypes = [] }) {
-    const CustomTooltip = ({ active, payload, label }) => {
-        if (active && payload && payload.length) {
-            return (
-                <div className="bg-white dark:bg-slate-800 p-3 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg">
-                    <p className="text-xs font-bold text-gray-700 dark:text-gray-300">{label}</p>
-                    <p className="text-sm font-semibold text-emerald-600">
-                        Rs. {Number(payload[0].value).toLocaleString('en-NP', { minimumFractionDigits: 2 })}
-                    </p>
-                </div>
-            );
+export default function DashboardCharts({ variant = 'area', salesTrend = [], orderTypes = [] }) {
+    if (variant !== 'area') return null;
+
+    const defaultData = [3.0, 4.0, 3.0, 3.9, 4.2, 5.0, 4.1];
+    const normalized = (salesTrend || []).map((d, i) => ({
+        label: d.date || d.label || `Day ${i + 1}`,
+        value: Number(d.sales ?? d.total ?? d.amount ?? d.value ?? 0),
+    }));
+    const hasReal = normalized.length > 0;
+    const rawValues = hasReal ? normalized.map((n) => n.value) : defaultData;
+    const labels = hasReal ? normalized.map((n) => n.label) : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    const maxRaw = Math.max(...rawValues, 1);
+    const useLakh = maxRaw >= 100000;
+    const values = useLakh ? rawValues.map((v) => v / 100000) : rawValues;
+
+    const W = 560, H = 200;
+    const padL = 36, padR = 16, padT = 14, padB = 26;
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+
+    const maxVal = Math.max(...values, 1);
+    const yMax = maxVal * 1.15;
+    const stepX = chartW / Math.max(values.length - 1, 1);
+    const coords = values.map((v, i) => [padL + i * stepX, padT + chartH - (v / yMax) * chartH]);
+
+    const buildPath = (c) => {
+        let d = `M ${c[0][0]},${c[0][1]}`;
+        for (let i = 0; i < c.length - 1; i++) {
+            const [x1, y1] = c[i];
+            const [x2, y2] = c[i + 1];
+            const cx = (x1 + x2) / 2;
+            d += ` C ${cx},${y1} ${cx},${y2} ${x2},${y2}`;
         }
-        return null;
+        return d;
     };
+    const linePath = buildPath(coords);
+    const areaPath = `${linePath} L ${coords[coords.length - 1][0]},${padT + chartH} L ${coords[0][0]},${padT + chartH} Z`;
+
+    const yTicks = 5;
+    const yLabels = Array.from({ length: yTicks + 1 }, (_, i) => {
+        const val = (yMax / yTicks) * i;
+        return useLakh ? val.toFixed(0) + 'L' : val.toFixed(0);
+    });
+    const labelStep = labels.length > 7 ? Math.ceil(labels.length / 7) : 1;
+
+    /* ---- PRIMARY TEAL color (app.css ko --color-primary-500) ---- */
+    const COLOR = '#14b8a6';
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-            
-            <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-4 sm:p-6">
-                <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    7-Day Sales Trend
-                </h3>
-                <div className="h-64 sm:h-72 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={salesTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                            <defs>
-                                <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                                </linearGradient>
-                            </defs>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" className="dark:stroke-slate-700" vertical={false} />
-                            <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#9ca3af' }} />
-                            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#9ca3af' }} tickFormatter={(value) => `Rs.${value/1000}k`} />
-                            <Tooltip content={<CustomTooltip />} />
-                            <Area type="monotone" dataKey="sales" stroke="#10b981" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" />
-                        </AreaChart>
-                    </ResponsiveContainer>
-                </div>
-            </div>
-
-     
-            <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-4 sm:p-6">
-                <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                    Order Types
-                </h3>
-                <div className="h-64 sm:h-72 w-full flex items-center justify-center">
-                    {orderTypes.length > 0 ? (
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <Pie
-                                    data={orderTypes}
-                                    cx="50%"
-                                    cy="50%"
-                                    innerRadius={60}
-                                    outerRadius={80}
-                                    paddingAngle={5}
-                                    dataKey="value"
-                                >
-                                    {orderTypes.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.color} />
-                                    ))}
-                                </Pie>
-                                <Tooltip 
-                                    formatter={(value) => [`${value} Orders`, 'Count']}
-                                    contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #e5e7eb' }}
-                                />
-                            </PieChart>
-                        </ResponsiveContainer>
-                    ) : (
-                        <p className="text-sm text-gray-500">No data available</p>
-                    )}
-                </div>
-           
-                <div className="flex flex-wrap justify-center gap-3 mt-2">
-                    {orderTypes.map((type, idx) => (
-                        <div key={idx} className="flex items-center gap-1.5">
-                            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: type.color }}></span>
-                            <span className="text-xs text-gray-600 dark:text-gray-400">{type.name} ({type.value})</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+        <div className="w-full">
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" style={{ maxHeight: 220 }}>
+                <defs>
+                    <linearGradient id="revArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={COLOR} stopOpacity="0.32" />
+                        <stop offset="100%" stopColor={COLOR} stopOpacity="0.02" />
+                    </linearGradient>
+                </defs>
+                {Array.from({ length: yTicks + 1 }).map((_, i) => {
+                    const y = padT + chartH - (chartH / yTicks) * i;
+                    return (
+                        <g key={i}>
+                            <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e5e7eb" strokeWidth="1" className="dark:stroke-slate-700" opacity={i === 0 ? 1 : 0.55} />
+                            <text x={padL - 8} y={y + 3} textAnchor="end" fontSize="10" fill="#9ca3af">{yLabels[i]}</text>
+                        </g>
+                    );
+                })}
+                <path d={areaPath} fill="url(#revArea)" />
+                <path d={linePath} fill="none" stroke={COLOR} strokeWidth="2.4" strokeLinecap="round" />
+                {coords.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4.5" fill="#fff" stroke={COLOR} strokeWidth="2.4" />)}
+                {labels.map((lbl, i) => {
+                    if (i % labelStep !== 0 && i !== labels.length - 1) return null;
+                    return <text key={i} x={padL + i * stepX} y={H - 6} textAnchor="middle" fontSize="10" fill="#9ca3af">{lbl}</text>;
+                })}
+            </svg>
         </div>
     );
 }

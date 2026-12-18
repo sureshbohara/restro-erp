@@ -110,7 +110,6 @@ export default function POSCreate({
     }, [cart, taxRates, orderType, deliveryZoneId, deliveryZones]);
 
     const handleCheckout = (paymentData) => {
-        // Validation for delivery orders
         if (orderType === 'delivery') {
             if (!receiverName.trim() || !receiverPhone.trim() || !deliveryAddress.trim()) {
                 alert('Please fill in all delivery information (Receiver Name, Phone, and Address).');
@@ -191,9 +190,9 @@ export default function POSCreate({
     return (
         <AppLayout>
             <Head title="New Order (POS)" />
-            <div className="h-[calc(100vh-4rem)] flex flex-col bg-gray-50 dark:bg-slate-900 relative overflow-hidden">
+            <div className="flex flex-col bg-gray-50 dark:bg-slate-900 relative overflow-hidden">
                 
-                <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden m-4 mb-0">
+                <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden m-4 mb-0">
          
                     <div className="p-3 border-b border-gray-200 dark:border-slate-700 flex flex-col md:flex-row gap-3 items-center justify-between">
                         <div className="flex items-center gap-3">
@@ -248,11 +247,7 @@ export default function POSCreate({
                                         className="group flex flex-col text-left bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-lg overflow-hidden hover:border-emerald-500 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
                                     >
                                         <div className="w-full aspect-square bg-gray-100 dark:bg-slate-600 relative overflow-hidden">
-                                            {item.image_url ? (
-                                                <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center text-3xl opacity-30">🍽️</div>
-                                            )}
+                                            <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" />
                                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[1px]">
                                                 <span className="text-white font-bold text-lg">+</span>
                                             </div>

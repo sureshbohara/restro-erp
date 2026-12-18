@@ -79,8 +79,11 @@ class MenuItem extends Model
     }
 
 
-    public function getImageUrlAttribute(): ?string
+    public function getImageUrlAttribute(): string
     {
-        return $this->image ? asset('storage/' . $this->image) : null;
+        return $this->image ? asset('storage/' . $this->image) : asset('images/noimage.png');
     }
+
+
+
 }
