@@ -5,6 +5,7 @@ namespace App\Services\Purchase;
 use App\Models\Purchase\GoodsReceiveNote;
 use App\Models\Purchase\GrnItem;
 use App\Services\BaseService;
+use App\Services\Concerns\CreatesGoodsReceiptJournalEntry; 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -13,14 +14,12 @@ use Illuminate\Support\Str;
 
 class GoodsReceiveNoteService extends BaseService
 {
+    use CreatesGoodsReceiptJournalEntry; 
+
     protected array $searchable = ['grn_number', 'challan_number'];
-
     protected array $filterable = ['status', 'store_id', 'purchase_order_id'];
-
     protected string $defaultSort = 'receive_date';
-
     protected string $defaultDirection = 'desc';
-
     protected string $statusColumn = 'status';
 
     protected function model(): string
@@ -34,7 +33,6 @@ class GoodsReceiveNoteService extends BaseService
 
         if (!empty($filters['search'])) {
             $search = $filters['search'];
-
             $query->where(function (Builder $q) use ($search) {
                 $q->where('grn_number', 'like', "%{$search}%")
                   ->orWhere('challan_number', 'like', "%{$search}%");
@@ -68,7 +66,6 @@ class GoodsReceiveNoteService extends BaseService
                 'received_by'       => Auth::id(),
             ]);
 
-     
             foreach ($data['items'] ?? [] as $itemData) {
                 GrnItem::create([
                     'grn_id'            => $grn->id,
@@ -91,7 +88,6 @@ class GoodsReceiveNoteService extends BaseService
         }
 
         $grn->update(['status' => 'approved']);
-
         return $grn->fresh();
     }
 
@@ -101,6 +97,8 @@ class GoodsReceiveNoteService extends BaseService
             if ($grn->status !== 'approved') {
                 throw new \RuntimeException('Only approved GRNs can be posted.');
             }
+
+            $grn->load(['purchaseOrder', 'items.poItem']);
 
             $purchaseOrderService = app(PurchaseOrderService::class);
 
@@ -118,9 +116,38 @@ class GoodsReceiveNoteService extends BaseService
                 $receivedItems
             );
 
-            $grn->update(['status' => 'posted']);
+            $totalGrnValue = 0;
+            foreach ($grn->items as $grnItem) {
+                $totalGrnValue += ($grnItem->accepted_quantity * $grnItem->poItem->unit_price);
+            }
 
-            return $grn->fresh();
+       
+            if ($totalGrnValue > 0) {
+                $this->createGoodsReceiptJournalEntry(
+                    reference: $grn,
+                    linesConfig: [
+                        [
+                            'account_code' => config('accounting.procurement.inventory_asset'), 
+                            'debit'        => $totalGrnValue,
+                            'credit'       => 0,
+                            'description'  => "Inventory IN - GRN: {$grn->grn_number}",
+                        ],
+                        [
+                            'account_code' => config('accounting.procurement.payable'), 
+                            'debit'        => 0,
+                            'credit'       => $totalGrnValue,
+                            'description'  => "GRN/IR Clearing - PO: {$grn->purchaseOrder->po_number}",
+                        ],
+                    ],
+                    meta: [
+                        'entry_date'  => $grn->receive_date,
+                        'description' => "Goods Receive Note posted: {$grn->grn_number} — PO #{$grn->purchaseOrder->po_number}",
+                    ]
+                );
+            }
+  
+            $grn->update(['status' => 'posted']);
+            return $grn->fresh(['items.poItem.item', 'purchaseOrder', 'store']);
         });
     }
 

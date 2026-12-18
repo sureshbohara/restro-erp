@@ -1,17 +1,18 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { 
-    TrendingUp, TrendingDown, ShoppingBag,
-    Clock, CheckCircle2, XCircle, ChefHat,
-    DollarSign, Receipt, Eye, Plus,
-    Truck, Globe, Utensils, Package,
-    ChevronRight, Target
+    TrendingUp, TrendingDown, ShoppingBag, Clock, CheckCircle2,
+    XCircle, ChefHat, DollarSign, Receipt, Eye, Plus,
+    Truck, Globe, Utensils, Package, ChevronRight, Target
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
+import DashboardCharts from '@/Components/Dashboard/DashboardCharts';
+import SmartInsights from '@/Components/Dashboard/SmartInsights';
 
 export default function Dashboard({ 
     stats = {}, 
-    recentOrders = []
+    recentOrders = [],
+    smartInsights = []
 }) {
     const formatMoney = (amount) =>
         'Rs. ' + Number(amount || 0).toLocaleString('en-NP', { 
@@ -152,7 +153,7 @@ export default function Dashboard({
             
             <div className="space-y-3 sm:space-y-4 max-w-full mx-auto px-3 sm:px-2 lg:px-2">
                 
-    
+                {/* 1. Header Section */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
                     <div>
                         <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
@@ -178,7 +179,7 @@ export default function Dashboard({
                     </div>
                 </div>
 
-                
+                {/* 2. Main Stats Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     {mainStats.map((stat, idx) => {
                         const accent = ACCENT[stat.accent];
@@ -224,10 +225,16 @@ export default function Dashboard({
                     })}
                 </div>
 
-               
+                {/* 3. ⭐ NEW: Dashboard Charts Section */}
+                <DashboardCharts salesTrend={stats.sales_trend || []} orderTypes={stats.order_types || []} />
+
+                {/* 4. ⭐ NEW: Smart Insights Section */}
+                <SmartInsights insights={smartInsights} />
+
+                {/* 5. Bottom Grid: Recent Orders & Side Panels */}
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
                     
-              
+                    {/* Recent Orders Table */}
                     <div className="xl:col-span-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
                         <div className="p-4 sm:p-6 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between">
                             <div>
@@ -246,7 +253,6 @@ export default function Dashboard({
                             </Link>
                         </div>
 
-    
                         <div className="overflow-x-auto">
                             <table className="w-full">
                                 <thead className="bg-gray-50/50 dark:bg-slate-900/50">
@@ -285,7 +291,6 @@ export default function Dashboard({
                                                             </div>
                                                         </div>
                                                     </td>
-                                                 
                                                     <td className="py-3 sm:py-4 px-4 sm:px-6">
                                                         <span className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs font-medium rounded-full border whitespace-nowrap ${getStatusBadge(order.status)}`}>
                                                             <StatusIcon className="w-3 h-3 flex-shrink-0" />
@@ -306,7 +311,7 @@ export default function Dashboard({
                                         })
                                     ) : (
                                         <tr>
-                                            <td colSpan="6" className="px-4 sm:px-6 py-12 sm:py-16 text-center">
+                                            <td colSpan="5" className="px-4 sm:px-6 py-12 sm:py-16 text-center">
                                                 <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 rounded-full bg-gray-100 dark:bg-slate-700 flex items-center justify-center">
                                                     <ShoppingBag className="w-7 h-7 sm:w-8 sm:h-8 text-gray-400 dark:text-gray-500" />
                                                 </div>
@@ -320,10 +325,10 @@ export default function Dashboard({
                         </div>
                     </div>
 
-
+                    {/* Right Side Panels */}
                     <div className="space-y-4 sm:space-y-6">
                         
-     
+                        {/* Quick Actions */}
                         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-4 sm:p-6">
                             <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-3 sm:mb-4 flex items-center gap-2">
                                 <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />
@@ -347,7 +352,7 @@ export default function Dashboard({
                             </div>
                         </div>
 
-                    
+                        {/* Today's Summary */}
                         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-xl shadow-emerald-500/20 p-4 sm:p-6">
                             <div className="absolute top-0 right-0 -mt-4 -mr-4 w-20 h-20 sm:w-24 sm:h-24 bg-white/10 rounded-full blur-2xl"></div>
                             <div className="absolute bottom-0 left-0 -mb-4 -ml-4 w-24 h-24 sm:w-32 sm:h-32 bg-black/10 rounded-full blur-2xl"></div>
@@ -388,7 +393,7 @@ export default function Dashboard({
                             </Link>
                         </div>
 
-                     
+                        {/* Order Status */}
                         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-4 sm:p-6">
                             <div className="flex items-center justify-between mb-4 sm:mb-6">
                                 <div>

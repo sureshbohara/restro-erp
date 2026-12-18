@@ -110,32 +110,41 @@ class AttendanceController extends Controller
     }
 
 
-    public function bulkMarkPresent(Request $request)
-    {
+    public function bulkMarkPresent(Request $request){
         $request->validate([
             'branch_id' => 'required|exists:branches,id',
             'date'      => 'required|date',
         ]);
+        $date = \Carbon\Carbon::parse($request->date)->toDateString();
 
         $staffIds = Staff::where('branch_id', $request->branch_id)
                          ->where('status', 'active')
                          ->pluck('id');
-
         $count = 0;
         foreach ($staffIds as $staffId) {
-            Attendance::updateOrCreate(
-                ['staff_id' => $staffId, 'attendance_date' => $request->date],
-                [
+            $attendance = Attendance::where('staff_id', $staffId)
+                                    ->whereDate('attendance_date', $date)
+                                    ->first();
+            if ($attendance) {
+                $attendance->update([
                     'status'          => 'present',
                     'check_in_method' => 'manual',
                     'remarks'         => 'Bulk marked by Admin',
-                ]
-            );
+                ]);
+            } else {
+                Attendance::create([
+                    'staff_id'        => $staffId,
+                    'attendance_date' => $date,
+                    'status'          => 'present',
+                    'check_in_method' => 'manual',
+                    'remarks'         => 'Bulk marked by Admin',
+                ]);
+            }
             $count++;
         }
-
-        return back()->with('success', "{$count} staff marked as present for {$request->date}");
+        return back()->with('success', "{$count} staff marked as present for {$date}");
     }
+    
 
     public function store(AttendanceRequest $request)
     {

@@ -1,8 +1,8 @@
 import React from 'react';
-import { Banknote, Edit3, Trash2, CheckCircle } from 'lucide-react';
+import { Banknote, Edit3, Trash2, CheckCircle, FileCheck } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 
-export default function PayrollsTable({ payrolls = [], onEdit, onDelete, onMarkPaid }) {
+export default function PayrollsTable({ payrolls = [], onEdit, onDelete, onApprove, onMarkPaid }) {
     if (payrolls.length === 0) {
         return (
             <div className="card p-6 text-center">
@@ -57,25 +57,44 @@ export default function PayrollsTable({ payrolls = [], onEdit, onDelete, onMarkP
                                     </td>
                                     <td className="table-td text-right">
                                         <div className="flex items-center justify-end gap-2">
-                                            {p.status !== 'paid' && (
+                                            
+                                 
+                                            {p.status === 'draft' && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => onApprove(p.id)}
+                                                    className="text-blue-600 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                                                    title="Approve Payroll"
+                                                >
+                                                    <FileCheck className="w-3.5 h-3.5 mr-1" /> Approve
+                                                </Button>
+                                            )}
+
+                                   
+                                            {p.status === 'approved' && (
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
                                                     onClick={() => onMarkPaid(p.id)}
                                                     className="text-emerald-600 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                                                    title="Mark as Paid"
+                                                    title="Mark as Paid & Create JE"
                                                 >
-                                                    <CheckCircle className="w-3.5 h-3.5" />
+                                                    <CheckCircle className="w-3.5 h-3.5 mr-1" /> Mark Paid
                                                 </Button>
                                             )}
 
-                                            <Button variant="outline" size="sm" onClick={() => onEdit(p)} className="text-blue-600 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900/20">
-                                                <Edit3 className="w-3.5 h-3.5" />
-                                            </Button>
-
-                                            <Button variant="outline" size="sm" onClick={() => onDelete(p)} className="text-red-600 border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20">
-                                                <Trash2 className="w-3.5 h-3.5" />
-                                            </Button>
+                                     
+                                            {p.status !== 'paid' && (
+                                                <>
+                                                    <Button variant="outline" size="sm" onClick={() => onEdit(p)} className="text-amber-600 border-amber-200 dark:border-amber-800 hover:bg-amber-50 dark:hover:bg-amber-900/20" title="Edit">
+                                                        <Edit3 className="w-3.5 h-3.5" />
+                                                    </Button>
+                                                    <Button variant="outline" size="sm" onClick={() => onDelete(p)} className="text-red-600 border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20" title="Delete">
+                                                        <Trash2 className="w-3.5 h-3.5" />
+                                                    </Button>
+                                                </>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

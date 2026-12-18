@@ -34,8 +34,15 @@ export default function PayrollsIndex({ payrolls = {}, branches = [], staff_opti
         }
     };
 
+
+    const handleApprove = (id) => {
+        if (window.confirm('Are you sure you want to approve this payroll?')) {
+            router.post(route('staff.payrolls.approve', id), {}, { preserveScroll: true });
+        }
+    };
+
     const handleMarkPaid = (id) => {
-        if (window.confirm('Are you sure you want to mark this payroll as PAID? This action cannot be undone.')) {
+        if (window.confirm('Are you sure you want to mark this payroll as PAID? This will create a Journal Entry and cannot be undone.')) {
             router.post(route('staff.payrolls.mark-paid', id), {}, { preserveScroll: true });
         }
     };
@@ -63,7 +70,9 @@ export default function PayrollsIndex({ payrolls = {}, branches = [], staff_opti
                     <Info className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                     <div>
                         <p className="text-sm font-medium text-emerald-800 dark:text-emerald-300">Monthly Payroll Management</p>
-                        <p className="text-sm text-emerald-700 dark:text-emerald-400 mt-1">Auto-generate payroll based on attendance and tips. Mark as paid once the salary is disbursed.</p>
+                        <p className="text-sm text-emerald-700 dark:text-emerald-400 mt-1">
+                            1. Generate or Create Payroll (Draft) → 2. Approve it → 3. Mark as Paid (Creates Journal Entry).
+                        </p>
                     </div>
                 </div>
 
@@ -78,6 +87,7 @@ export default function PayrollsIndex({ payrolls = {}, branches = [], staff_opti
                     payrolls={filtered}
                     onEdit={openEdit}
                     onDelete={handleDelete}
+                    onApprove={handleApprove}
                     onMarkPaid={handleMarkPaid}
                 />
 

@@ -1,54 +1,37 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-    Calendar,
-    UserCheck,
-    Trophy,
-    DollarSign,
-    ShoppingBag,
-    TrendingUp,
-    Download,
-    BarChart3,
-    Clock,
-    Award,
-    Target,
+    Calendar, UserCheck, Trophy, DollarSign, ShoppingBag,
+    TrendingUp, Download, Award, Target,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
 import ReportTabs from '@/Components/Reports/ReportTabs';
+import { staffTabs } from '@/Utils/reportTabs';
 import { formatCurrency } from '@/Utils/date';
 
 export default function StaffPerformance({ filters = {}, staff = [], summary = {} }) {
     const [from, setFrom] = useState(filters.from || '');
     const [to, setTo] = useState(filters.to || '');
 
-    const tabs = [
-        { label: 'Performance', href: 'reports.staff.performance', icon: BarChart3 },
-        { label: 'Attendance', href: 'reports.staff.attendance', icon: Calendar },
-    ];
-
     const applyFilters = () => {
-        router.get(
-            route('reports.staff.performance'),
-            { from, to },
-            { preserveState: true, preserveScroll: true }
-        );
+        router.get(route('reports.staff.performance'), { from, to }, {
+            preserveState: true,
+            preserveScroll: true,
+        });
     };
 
-    const handleExport = () => {
-        router.get(route('reports.staff.export'), { from, to });
-    };
-
-
-    const maxSales = staff.length > 0 ? Math.max(...staff.map((s) => s.total_sales)) : 0;
+    const maxSales = staff.length > 0
+        ? Math.max(...staff.map((s) => s.total_sales))
+        : 0;
 
     return (
         <AppLayout>
             <Head title="Staff Performance Report" />
 
             <div className="space-y-4">
-            
+                {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <Breadcrumb
                         title="Reports"
@@ -58,16 +41,18 @@ export default function StaffPerformance({ filters = {}, staff = [], summary = {
                             { label: 'Staff Reports', href: '#' },
                         ]}
                     />
-                    <Button onClick={handleExport} variant="primary">
-                        <Download className="w-4 h-4 mr-2" />
+                    <Link
+                        href={route('reports.staff.performance-export', { from, to })}
+                        className="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium"
+                    >
+                        <Download className="w-4 h-4" />
                         Export CSV
-                    </Button>
+                    </Link>
                 </div>
 
-       
-                <ReportTabs tabs={tabs} />
+                <ReportTabs tabs={staffTabs} />
 
-     
+                {/* Filters */}
                 <div className="card p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-end">
                         <div className="flex-1">
@@ -95,7 +80,7 @@ export default function StaffPerformance({ filters = {}, staff = [], summary = {
                     </div>
                 </div>
 
-       
+                {/* Stat Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="card p-5">
                         <div className="flex items-center justify-between mb-3">
@@ -159,22 +144,19 @@ export default function StaffPerformance({ filters = {}, staff = [], summary = {
                         </h2>
                         <div className="space-y-3">
                             {staff.slice(0, 10).map((member, idx) => {
-                                const percentage = maxSales > 0 ? (member.total_sales / maxSales) * 100 : 0;
+                                const percentage = maxSales > 0
+                                    ? (member.total_sales / maxSales) * 100
+                                    : 0;
                                 return (
                                     <div key={member.id} className="group">
                                         <div className="flex items-center justify-between mb-1.5">
                                             <div className="flex items-center gap-2 min-w-0 flex-1">
-                                                <div
-                                                    className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 ${
-                                                        idx === 0
-                                                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
-                                                            : idx === 1
-                                                            ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
-                                                            : idx === 2
-                                                            ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400'
-                                                            : 'bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-gray-400'
-                                                    }`}
-                                                >
+                                                <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 ${
+                                                    idx === 0 ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' :
+                                                    idx === 1 ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' :
+                                                    idx === 2 ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400' :
+                                                    'bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-gray-400'
+                                                }`}>
                                                     {idx + 1}
                                                 </div>
                                                 <div className="min-w-0 flex-1">
@@ -197,9 +179,9 @@ export default function StaffPerformance({ filters = {}, staff = [], summary = {
                                         </div>
                                         <div className="w-full bg-gray-100 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
                                             <div
-                                                className="h-full bg-gradient-to-r from-primary-500 to-primary-600 rounded-full transition-all duration-700 group-hover:from-primary-600 group-hover:to-primary-700"
+                                                className="h-full bg-gradient-to-r from-primary-500 to-primary-600 rounded-full transition-all duration-700"
                                                 style={{ width: `${percentage}%` }}
-                                            ></div>
+                                            />
                                         </div>
                                     </div>
                                 );
@@ -234,17 +216,12 @@ export default function StaffPerformance({ filters = {}, staff = [], summary = {
                                     staff.map((member, idx) => (
                                         <tr key={member.id} className="table-row-hover">
                                             <td className="table-td">
-                                                <div
-                                                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
-                                                        idx === 0
-                                                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
-                                                            : idx === 1
-                                                            ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
-                                                            : idx === 2
-                                                            ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400'
-                                                            : 'bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-gray-400'
-                                                    }`}
-                                                >
+                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                                                    idx === 0 ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' :
+                                                    idx === 1 ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' :
+                                                    idx === 2 ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400' :
+                                                    'bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-gray-400'
+                                                }`}>
                                                     {idx + 1}
                                                 </div>
                                             </td>

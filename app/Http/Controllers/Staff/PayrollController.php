@@ -19,7 +19,6 @@ class PayrollController extends Controller
         protected BranchService $branchService
     ) {}
 
-
     public function index(Request $request){
         $payrolls = $this->service->getAll($request->all());
         $formatted = $payrolls->getCollection()->map(fn($p) => [
@@ -87,14 +86,30 @@ class PayrollController extends Controller
         return back()->with('success', 'Payroll deleted successfully.');
     }
 
-    public function markPaid(Payroll $payroll){
+
+    public function approve(Payroll $payroll){
+        try {
+            $this->service->approvePayroll($payroll);
+            return back()->with('success', 'Payroll approved successfully. You can now mark it as paid.');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function markPaid(Request $request, Payroll $payroll){
         if ($payroll->status === 'paid') {
             return back()->with('error', 'This payroll is already marked as paid.');
         }
-        $this->service->update($payroll, [
-            'status'    => 'paid',
-            'paid_date' => Carbon::today()->toDateString(),
-        ]);
-        return back()->with('success', 'Payroll marked as paid successfully.');
+        if ($payroll->status === 'draft') {
+            return back()->with('error', 'Please approve the payroll before marking it as paid.');
+        }
+        
+        $paymentMethod = $request->input('payment_method', 'cash');
+        try {
+            $this->service->markAsPaid($payroll, $paymentMethod);
+            return back()->with('success', 'Payroll marked as paid successfully and Journal Entry created.');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 }

@@ -11,7 +11,7 @@ export default function ReportTabs({ tabs = [] }) {
     }, [url]);
 
     return (
-        <div className="card p-1.5 flex flex-wrap gap-1">
+        <div className="card p-1.5 flex gap-1 overflow-x-auto">
             {tabs.map((tab) => {
                 let targetPath = '';
                 try {
@@ -26,18 +26,20 @@ export default function ReportTabs({ tabs = [] }) {
                     currentPath === targetPath ||
                     currentPath.startsWith(targetPath + '/');
 
+                const Icon = tab.icon;
+
                 return (
                     <Link
                         key={tab.href}
                         href={route(tab.href)}
                         className={cn(
-                            'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
+                            'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap flex-shrink-0',
                             isActive
                                 ? 'bg-primary-600 text-white shadow-sm shadow-primary-500/20'
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
                         )}
                     >
-                        {tab.icon && <tab.icon className="w-4 h-4" />}
+                        {Icon && <Icon className="w-4 h-4" />}
                         {tab.label}
                     </Link>
                 );

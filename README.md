@@ -137,15 +137,18 @@ A comprehensive, multi-tenant, and highly scalable Restaurant Management System 
 - **Discount Approvals:** Workflow for manager approval of large discounts.
 - **Time-based Discounts:** Happy hour and seasonal pricing.
 
-###  13. Accounting
-- **Chart of Accounts:** Hierarchical account structure (Assets, Liabilities, Equity, Income, Expense).
-- **Journal Entries:** Double-entry accounting with debit/credit balancing.
-- **Journal Entry Lines:** Detailed line items per journal entry.
-- **Expense Categories:** Categorized expense tracking.
-- **Expenses:** Record and approve business expenses.
-- **Financial Periods:** Open/close accounting periods.
-- **Profit & Loss Reports:** Revenue vs expenses with visual breakdown.
-- **VAT Reports:** VAT collected, invoices, export to CSV.
+###  13. Accounting & Finance
+- **Chart of Accounts:** Hierarchical account structure (Assets, Liabilities, Equity, Income, Expense) with active/inactive toggles.
+- **Auto-Journal Entry Engine:** 100% automated double-entry accounting triggered by business events:
+  - **Procurement (GRN):** Debit Inventory Asset / Credit Accounts Payable.
+  - **Sales (Invoices):** Debit Cash/Receivable / Credit Sales Revenue + VAT Payable + Service Charge.
+  - **Inventory (Wastage/Adjustment):** Debit Wastage Expense / Credit Inventory Asset (and vice-versa for overage).
+  - **HR (Payroll):** Debit Salary Expense / Credit Cash or Bank Account.
+- **Journal Entries:** Manual and auto-generated entries with strict debit/credit balancing and reference tracking.
+- **Opening Balances:** Setup initial Customer (Receivable) and Supplier (Payable) balances before going live.
+- **Expense Management:** Categorized expense tracking with Draft → Approved → Paid workflow.
+- **Financial Periods:** Open/close accounting periods to prevent posting entries to closed months/years.
+- **Configurable Account Mapping:** Dynamic GL account mapping via `config/accounting.php` for multi-branch flexibility.
 
 ###  14. Notifications & Campaigns
 - **In-App Notifications:** Real-time alerts for orders, approvals, deadlines.
@@ -191,13 +194,16 @@ A comprehensive, multi-tenant, and highly scalable Restaurant Management System 
 - **Keyboard Navigation:** Arrow keys + Enter to navigate and select.
 
 ###  19. Reports & Analytics
-- **Sales Reports:** Overview, Daily, Item-wise, Waiter-wise with export.
-- **Inventory Reports:** Stock levels, Wastage analysis with export.
-- **Financial Reports:** Profit & Loss, VAT reports with export.
-- **Staff Reports:** Performance and Attendance reports.
-- **Kitchen Reports:** KOT performance by counter.
-- **Delivery Reports:** Rider performance and delivery stats.
-- **CSV Export:** All reports exportable to CSV.
+- **Accounting Reports Hub:** Centralized dashboard for all financial reporting with quick-access cards.
+- **Trial Balance:** Real-time debit/credit balance verification across all active accounts.
+- **Profit & Loss (P&L):** Revenue vs. Expenses breakdown with Net Profit/Loss calculation.
+- **Balance Sheet:** Snapshot of Assets, Liabilities, and Equity at any given date.
+- **General Ledger:** Detailed transaction history and running balance for any specific GL account.
+- **Account Statements:** Customer (Receivable) and Supplier (Payable) sub-ledgers with opening balance tracking.
+- **Sales Reports:** Overview, Daily, Item-wise, Waiter-wise, Discount, and Customer reports with CSV export.
+- **Inventory Reports:** Real-time stock levels, low-stock alerts, wastage analysis, and stock movement logs.
+- **Staff Reports:** Performance (sales per waiter) and monthly attendance summaries.
+- **Kitchen & Delivery Reports:** KOT preparation times by counter and rider delivery success rates.
 
 ---
 
@@ -257,6 +263,9 @@ A comprehensive, multi-tenant, and highly scalable Restaurant Management System 
 ### Security & Audit
 `activity_logs`, `audit_trails`, `devices`
 
+### Accounting
+`account_groups`, `accounts`, `journal_entries`, `journal_entry_lines`, `expense_categories`, `expenses`, `financial_periods`, `opening_balances`
+
 ---
 
 ##  Architecture Highlights
@@ -269,6 +278,7 @@ A comprehensive, multi-tenant, and highly scalable Restaurant Management System 
 - **Permission-Based Access:** RBAC with `view_*`, `create_*`, `edit_*`, `delete_*` permissions.
 - **Super Admin Bypass:** Wildcard `'*'` permission for super admins.
 - **Multi-Tenancy:** Branch-level data isolation using `branch_id` foreign keys.
+- **Automated Double-Entry Accounting:** Reusable Trait-based Journal Entry generation ensuring 100% balanced ledgers across all modules (Sales, Inventory, HR, Procurement) without manual data entry.
 
 ---
 

@@ -13,236 +13,316 @@ use App\Models\Auth\User;
 use Illuminate\Database\Seeder;
 use Carbon\Carbon;
 
+
 class StaffSeeder extends Seeder
 {
     public function run(): void
     {
-        $branches = Branch::orderBy('id')->get();
+        // Get Main Branch only
+        $mainBranch = Branch::where('code', 'MAIN')->first();
 
-        if ($branches->isEmpty()) {
-            $this->command->error('❌ Branch bhetena! Kripaya pahila BranchSeeder run garnuhos.');
+        if (!$mainBranch) {
+            $this->command->error(
+                'Main Branch not found! Please run BranchSeeder first.'
+            );
+
             return;
         }
 
-        foreach ($branches as $branch) {
-            $this->seedForBranch($branch);
-        }
+        // Seed data only for Main Branch
+        $this->seedForBranch($mainBranch);
 
-        $this->command->info("✅ Staff, Shifts, Attendance, Payroll ra Tips Successfully Seeded!");
+        $this->command->info(
+            'Staff, Shifts, Attendance, Payroll and Tips seeded successfully for Main Branch!'
+        );
     }
 
     private function seedForBranch(Branch $branch): void
     {
-        $branchId     = $branch->id;
-        $today        = Carbon::today();
-        $currentMonth = Carbon::now()->format('Y-m');
+        $branchId = $branch->id;
 
-     
-        $shiftData = [
-            ['name' => 'Morning Shift', 'start_time' => '09:00:00', 'end_time' => '17:00:00', 'is_active' => true],
-            ['name' => 'Evening Shift', 'start_time' => '17:00:00', 'end_time' => '23:59:00', 'is_active' => true],
+        $today = Carbon::today();
+        $currentMonth = Carbon::now()->startOfMonth()->format('Y-m');
+
+        /*
+        |--------------------------------------------------------------------------
+        | 1. Create Shifts
+        |--------------------------------------------------------------------------
+        */
+
+        $morningShift = Shift::updateOrCreate(
+            [
+                'branch_id' => $branchId,
+                'name' => 'Morning Shift',
+            ],
+            [
+                'start_time' => '09:00:00',
+                'end_time' => '17:00:00',
+                'is_active' => true,
+            ]
+        );
+
+        $eveningShift = Shift::updateOrCreate(
+            [
+                'branch_id' => $branchId,
+                'name' => 'Evening Shift',
+            ],
+            [
+                'start_time' => '17:00:00',
+                'end_time' => '23:59:00',
+                'is_active' => true,
+            ]
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. Staff Data
+        |--------------------------------------------------------------------------
+        */
+
+        $staffData = [
+            [
+                'employee_code' => "BR-{$branchId}-EMP-001",
+                'name' => 'Ram Bahadur Thapa',
+                'phone' => '9841000001',
+                'email' => 'ram.b' . $branchId . '@restaurant.com',
+                'gender' => 'male',
+                'address' => 'Kathmandu, Nepal',
+                'designation' => 'manager',
+                'joining_date' => Carbon::now()->subYears(2)->toDateString(),
+                'basic_salary' => 45000,
+                'commission_percent' => 2,
+                'link_user_email' => 'manager@pos.com',
+            ],
+            [
+                'employee_code' => "BR-{$branchId}-EMP-002",
+                'name' => 'Sita Sharma',
+                'phone' => '9841000002',
+                'email' => 'sita.b' . $branchId . '@restaurant.com',
+                'gender' => 'female',
+                'address' => 'Lalitpur, Nepal',
+                'designation' => 'cashier',
+                'joining_date' => Carbon::now()->subMonths(8)->toDateString(),
+                'basic_salary' => 25000,
+                'commission_percent' => 0,
+                'link_user_email' => 'cashier@pos.com',
+            ],
+            [
+                'employee_code' => "BR-{$branchId}-EMP-003",
+                'name' => 'Hari Krishna',
+                'phone' => '9841000003',
+                'email' => 'hari.b' . $branchId . '@restaurant.com',
+                'gender' => 'male',
+                'address' => 'Bhaktapur, Nepal',
+                'designation' => 'waiter',
+                'joining_date' => Carbon::now()->subMonths(3)->toDateString(),
+                'basic_salary' => 18000,
+                'commission_percent' => 1,
+                'link_user_email' => null,
+            ],
+            [
+                'employee_code' => "BR-{$branchId}-EMP-004",
+                'name' => 'Gita Rai',
+                'phone' => '9841000004',
+                'email' => 'gita.b' . $branchId . '@restaurant.com',
+                'gender' => 'female',
+                'address' => 'Kathmandu, Nepal',
+                'designation' => 'chef',
+                'joining_date' => Carbon::now()->subYear()->toDateString(),
+                'basic_salary' => 35000,
+                'commission_percent' => 0,
+                'link_user_email' => null,
+            ],
+            [
+                'employee_code' => "BR-{$branchId}-EMP-005",
+                'name' => 'Bikash Tamang',
+                'phone' => '9841000005',
+                'email' => 'bikash.b' . $branchId . '@restaurant.com',
+                'gender' => 'male',
+                'address' => 'Kirtipur, Nepal',
+                'designation' => 'rider',
+                'joining_date' => Carbon::now()->subMonths(6)->toDateString(),
+                'basic_salary' => 20000,
+                'commission_percent' => 0,
+                'link_user_email' => null,
+            ],
         ];
 
-        $shifts = [];
-        foreach ($shiftData as $s) {
-            $shifts[$s['name']] = Shift::updateOrCreate(
-                ['branch_id' => $branchId, 'name' => $s['name']],
-                $s
-            );
-        }
+        /*
+        |--------------------------------------------------------------------------
+        | 3. Create Staff
+        |--------------------------------------------------------------------------
+        */
 
-    
-        $staffTemplate = [
-            [
-                'seq'                => '001',
-                'name'               => 'Ram Bahadur Thapa',
-                'phone'              => '9841000001',
-                'email'              => "ram.b{$branchId}@restaurant.com",
-                'address'            => 'Koteshwor, Kathmandu',
-                'designation'        => 'manager',
-                'joining_date'       => Carbon::now()->subYears(2)->toDateString(),
-                'basic_salary'       => 45000.00,
-                'commission_percent' => 2.00,
-                'status'             => 'active',
-                'link_user_email'    => 'manager@pos.com',
-            ],
-            [
-                'seq'                => '002',
-                'name'               => 'Sita Sharma',
-                'phone'              => '9841000002',
-                'email'              => "sita.b{$branchId}@restaurant.com",
-                'address'            => 'Baneshwor, Kathmandu',
-                'designation'        => 'cashier',
-                'joining_date'       => Carbon::now()->subMonths(8)->toDateString(),
-                'basic_salary'       => 25000.00,
-                'commission_percent' => 0.00,
-                'status'             => 'active',
-                'link_user_email'    => 'cashier@pos.com',
-            ],
-            [
-                'seq'                => '003',
-                'name'               => 'Hari Krishna',
-                'phone'              => '9841000003',
-                'email'              => "hari.b{$branchId}@restaurant.com",
-                'address'            => 'Lalitpur',
-                'designation'        => 'waiter',
-                'joining_date'       => Carbon::now()->subMonths(3)->toDateString(),
-                'basic_salary'       => 18000.00,
-                'commission_percent' => 1.00,
-                'status'             => 'active',
-                'link_user_email'    => null,
-            ],
-            [
-                'seq'                => '004',
-                'name'               => 'Gita Rai',
-                'phone'              => '9841000004',
-                'email'              => "gita.b{$branchId}@restaurant.com",
-                'address'            => 'Bhaktapur',
-                'designation'        => 'chef',
-                'joining_date'       => Carbon::now()->subYear(1)->toDateString(),
-                'basic_salary'       => 35000.00,
-                'commission_percent' => 0.00,
-                'status'             => 'active',
-                'link_user_email'    => null,
-            ],
-            [
-                'seq'                => '005',
-                'name'               => 'Bikash Tamang',
-                'phone'              => '9841000005',
-                'email'              => "bikash.b{$branchId}@restaurant.com",
-                'address'            => 'Chabahil, Kathmandu',
-                'designation'        => 'rider',
-                'joining_date'       => Carbon::now()->subMonths(6)->toDateString(),
-                'basic_salary'       => 20000.00,
-                'commission_percent' => 0.00,
-                'status'             => 'active',
-                'link_user_email'    => null,
-            ],
-        ];
+        $staffByDesignation = [];
 
-        $createdStaff = [];
-
-        foreach ($staffTemplate as $data) {
-            $employeeCode = "BR-{$branchId}-EMP-{$data['seq']}"; 
+        foreach ($staffData as $data) {
 
             $userId = null;
-            if (!empty($data['link_user_email'])) {
-                $userId = User::where('email', $data['link_user_email'])->value('id');
-            }
 
-            $payload = [
-                'branch_id'          => $branchId,
-                'user_id'            => $userId,
-                'employee_code'      => $employeeCode,
-                'name'               => $data['name'],
-                'phone'              => $data['phone'],
-                'email'              => $data['email'],
-                'address'            => $data['address'],
-                'designation'        => $data['designation'],
-                'joining_date'       => $data['joining_date'],
-                'basic_salary'       => $data['basic_salary'],
-                'commission_percent' => $data['commission_percent'],
-                'status'             => $data['status'],
-            ];
+            if (!empty($data['link_user_email'])) {
+                $user = User::where(
+                    'email',
+                    $data['link_user_email']
+                )->first();
+
+                $userId = $user?->id;
+            }
 
             $staff = Staff::updateOrCreate(
                 [
-                    'branch_id'     => $branchId,
-                    'employee_code' => $employeeCode,
+                    'branch_id' => $branchId,
+                    'employee_code' => $data['employee_code'],
                 ],
-                $payload
+                [
+                    'user_id' => $userId,
+                    'name' => $data['name'],
+                    'phone' => $data['phone'],
+                    'email' => $data['email'],
+                    'gender' => $data['gender'],
+                    'address' => $data['address'],
+                    'designation' => $data['designation'],
+                    'joining_date' => $data['joining_date'],
+                    'basic_salary' => $data['basic_salary'],
+                    'commission_percent' => $data['commission_percent'],
+                    'status' => 'active',
+                ]
             );
 
-            $createdStaff[$data['designation']][] = $staff;
+            $staffByDesignation[$data['designation']] = $staff;
         }
 
-    
-        $assignments = [
-            ['designation' => 'waiter',  'shift' => 'Morning Shift', 'status' => 'scheduled'],
-            ['designation' => 'cashier', 'shift' => 'Morning Shift', 'status' => 'scheduled'],
-            ['designation' => 'chef',    'shift' => 'Morning Shift', 'status' => 'scheduled'],
+        /*
+        |--------------------------------------------------------------------------
+        | 4. Assign Staff Shifts
+        |--------------------------------------------------------------------------
+        */
+
+        $shiftAssignments = [
+            [
+                'designation' => 'waiter',
+                'shift' => $morningShift,
+            ],
+            [
+                'designation' => 'cashier',
+                'shift' => $morningShift,
+            ],
+            [
+                'designation' => 'chef',
+                'shift' => $morningShift,
+            ],
+            [
+                'designation' => 'rider',
+                'shift' => $eveningShift,
+            ],
         ];
 
-        foreach ($assignments as $a) {
-            $staff = $createdStaff[$a['designation']][0] ?? null;
-            $shift = $shifts[$a['shift']] ?? null;
+        foreach ($shiftAssignments as $assignment) {
 
-            if ($staff && $shift) {
-                StaffShift::updateOrCreate(
-                    [
-                        'staff_id'   => $staff->id,
-                        'shift_date' => $today->toDateString(),
-                    ],
-                    [
-                        'shift_id' => $shift->id,
-                        'status'   => $a['status'],
-                    ]
-                );
+            $staff = $staffByDesignation[$assignment['designation']] ?? null;
+
+            if (!$staff) {
+                continue;
             }
-        }
 
-   
-        $cashier = $createdStaff['cashier'][0] ?? null;
-        if ($cashier) {
-            $checkIn    = Carbon::today()->setTime(9, 15);
-            $checkOut   = Carbon::today()->setTime(17, 5);
-            $totalHours = round($checkIn->diffInMinutes($checkOut) / 60, 2);
-
-            Attendance::updateOrCreate(
+            StaffShift::updateOrCreate(
                 [
-                    'staff_id'        => $cashier->id,
-                    'attendance_date' => $today->toDateString(),
+                    'staff_id' => $staff->id,
+                    'shift_id' => $assignment['shift']->id,
+                    'shift_date' => $today->toDateString(),
                 ],
                 [
-                    'check_in'    => $checkIn,
-                    'check_out'   => $checkOut,
-                    'total_hours' => $totalHours,
-                    'status'      => 'present',
-                    'remarks'     => 'Regular shift',
+                    'status' => 'scheduled',
                 ]
             );
         }
 
-        $manager = $createdStaff['manager'][0] ?? null;
-        if ($manager) {
-            $basic      = (float) $manager->basic_salary;
-            $allowances = 5000.00;
-            $commission = 0.00;
-            $tips       = 0.00;
-            $overtime   = 0.00;
-            $deductions = 1000.00;
+        /*
+        |--------------------------------------------------------------------------
+        | 5. Attendance
+        |--------------------------------------------------------------------------
+        */
 
-            $net = $basic + $allowances + $commission + $tips + $overtime - $deductions;
+        $cashier = $staffByDesignation['cashier'] ?? null;
+
+        if ($cashier) {
+            Attendance::updateOrCreate(
+                [
+                    'staff_id' => $cashier->id,
+                    'attendance_date' => $today->toDateString(),
+                ],
+                [
+                    'check_in' => $today->copy()->setTime(9, 15),
+                    'check_out' => $today->copy()->setTime(17, 5),
+                    'total_hours' => 7.83,
+                    'status' => 'present',
+                    'check_in_method' => 'manual',
+                    'remarks' => 'Seeded attendance record',
+                ]
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | 6. Payroll
+        |--------------------------------------------------------------------------
+        */
+
+        $manager = $staffByDesignation['manager'] ?? null;
+
+        if ($manager) {
+
+            $basicSalary = (float) $manager->basic_salary;
+            $allowances = 5000;
+            $commission = 0;
+            $tips = 0;
+            $overtimeAmount = 0;
+            $deductions = 1000;
+
+            $netSalary = $basicSalary
+                + $allowances
+                + $commission
+                + $tips
+                + $overtimeAmount
+                - $deductions;
 
             Payroll::updateOrCreate(
                 [
                     'staff_id' => $manager->id,
-                    'month'    => $currentMonth,
+                    'month' => $currentMonth,
                 ],
                 [
-                    'basic_salary'    => $basic,
-                    'allowances'      => $allowances,
-                    'commission'      => $commission,
-                    'tips'            => $tips,
-                    'overtime_amount' => $overtime,
-                    'deductions'      => $deductions,
-                    'net_salary'      => $net,
-                    'status'          => 'draft',
-                    'paid_date'       => null,
+                    'basic_salary' => $basicSalary,
+                    'allowances' => $allowances,
+                    'commission' => $commission,
+                    'tips' => $tips,
+                    'overtime_amount' => $overtimeAmount,
+                    'deductions' => $deductions,
+                    'net_salary' => $netSalary,
+                    'status' => 'draft',
+                    'paid_date' => null,
+                    'working_days' => 26,
+                    'absent_days' => 0,
                 ]
             );
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | 7. Tips
+        |--------------------------------------------------------------------------
+        */
 
-        $waiter = $createdStaff['waiter'][0] ?? null;
+        $waiter = $staffByDesignation['waiter'] ?? null;
+
         if ($waiter) {
             Tip::updateOrCreate(
                 [
                     'branch_id' => $branchId,
-                    'staff_id'  => $waiter->id,
-                    'tip_date'  => $today->toDateString(),
-                    'order_id'  => null,
-                    'amount'    => 150.00,
+                    'staff_id' => $waiter->id,
+                    'tip_date' => $today->toDateString(),
+                    'order_id' => null,
+                    'amount' => 150,
                 ],
                 [
                     'payment_method' => 'cash',

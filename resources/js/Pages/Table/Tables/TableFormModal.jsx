@@ -11,7 +11,7 @@ export default function TableFormModal({ isOpen, onClose, table = null, floors =
     const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
         code: '',
-        floor_id: floors[0]?.id || '',
+        floor_id: floors[0]?.value || '',
         section_id: '', 
         capacity: 4,
         is_virtual: false,
@@ -24,15 +24,15 @@ export default function TableFormModal({ isOpen, onClose, table = null, floors =
                 setData({
                     name: table.name || '',
                     code: table.code || '',
-                    floor_id: table.floor_id || floors[0]?.id || '',
-                    section_id: table.section_id || '', 
+                    floor_id: table.floor_id ? String(table.floor_id) : (floors[0]?.value || ''),
+                    section_id: table.section_id ? String(table.section_id) : '', 
                     capacity: table.capacity || 4,
                     is_virtual: table.is_virtual || false,
                 });
             } else {
                 reset();
                 if (floors.length > 0 && !data.floor_id) {
-                    setData('floor_id', floors[0].id);
+                    setData('floor_id', floors[0].value);
                 }
             }
         }
@@ -86,10 +86,9 @@ export default function TableFormModal({ isOpen, onClose, table = null, floors =
                         value={data.floor_id} 
                         onChange={(v) => setData('floor_id', v)} 
                         error={errors.floor_id}
-                        options={floors.map((f) => ({ value: f.id, label: f.name }))} 
+                        options={floors.map((f) => ({ value: f.value, label: f.label }))} 
                         required 
                     />
-
 
                     <FormInput 
                         label="Capacity" 
@@ -100,8 +99,6 @@ export default function TableFormModal({ isOpen, onClose, table = null, floors =
                         required 
                         placeholder="4" 
                     />
-                  
-                   
                 </div>
 
                 <div className="grid grid-cols-1 gap-4">
@@ -114,7 +111,7 @@ export default function TableFormModal({ isOpen, onClose, table = null, floors =
                         options={[
                             { value: '', label: 'No Section (General)' },
                             ...sections.map((s) => ({ 
-                                value: s.id, 
+                                value: String(s.id), 
                                 label: `${s.floor?.name} - ${s.name}` 
                             }))
                         ]} 

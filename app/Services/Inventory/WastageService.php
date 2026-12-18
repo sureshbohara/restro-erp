@@ -7,6 +7,7 @@ use App\Models\Inventory\InventoryTransaction;
 use App\Models\Inventory\Item;
 use App\Models\Inventory\Wastage;
 use App\Services\BaseService;
+use App\Services\Concerns\CreatesJournalEntry; 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,8 @@ use Illuminate\Support\Str;
 
 class WastageService extends BaseService
 {
+    use CreatesJournalEntry; // ⭐ 2. Trait Use गर्ने
+
     protected array $filterable = ['branch_id', 'store_id', 'item_id', 'type'];
     protected string $defaultSort = 'wastage_date';
     protected string $defaultDirection = 'desc';
@@ -23,7 +26,6 @@ class WastageService extends BaseService
     {
         return Wastage::class;
     }
-
 
     public function getAll(array $filters = [], int $perPage = 20): LengthAwarePaginator
     {
@@ -129,6 +131,33 @@ class WastageService extends BaseService
                 'remarks'          => $data['reason'] ?? 'Wastage recorded',
                 'created_by'       => Auth::id(),
             ]);
+
+            // ⭐ 3. NEW: Auto Journal Entry for Wastage
+            if ($cost > 0) {
+                $this->createJournalEntry(
+                    reference: $wastage,
+                    linesConfig: [
+                        [
+                            // Debit: Wastage Expense (खर्च बढ्छ)
+                            'account_code' => config('accounting.inventory.inventory_shrinkage'), // e.g., '5800'
+                            'debit'        => $cost,
+                            'credit'       => 0,
+                            'description'  => "Wastage Expense - {$item->name}",
+                        ],
+                        [
+                            // Credit: Inventory Asset (गोदामको stock घट्छ)
+                            'account_code' => config('accounting.inventory.inventory_asset'), // e.g., '1400'
+                            'debit'        => 0,
+                            'credit'       => $cost,
+                            'description'  => "Inventory Reduction - {$item->name}",
+                        ],
+                    ],
+                    meta: [
+                        'entry_date'  => $wastage->wastage_date,
+                        'description' => "Wastage recorded: {$item->name} (Qty: {$wastage->quantity}, Cost: Rs. {$cost})",
+                    ]
+                );
+            }
 
             return $wastage->fresh(['item.unit', 'store', 'creator']);
         });

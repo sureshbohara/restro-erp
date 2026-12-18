@@ -3,6 +3,7 @@
 namespace App\Models\Accounting;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JournalEntryLine extends Model
 {
@@ -19,13 +20,13 @@ class JournalEntryLine extends Model
         'credit' => 'decimal:2',
     ];
 
-    public function journalEntry()
+    public function journalEntry(): BelongsTo
     {
-        return $this->belongsTo(JournalEntry::class);
+        return $this->belongsTo(JournalEntry::class, 'journal_entry_id');
     }
 
-    public function account()
+    public function account(): BelongsTo
     {
-        return $this->belongsTo(Account::class);
+        return $this->belongsTo(Account::class, 'account_id');
     }
 }

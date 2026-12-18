@@ -27,13 +27,13 @@ class StockAdjustment extends Model
         return $this->belongsTo(Store::class);
     }
 
-    public function approver(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'approved_by');
-    }
-
     public function items(): HasMany
     {
         return $this->hasMany(StockAdjustmentItem::class);
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 }

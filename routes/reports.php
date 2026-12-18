@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Reports\{
+    AccountingReportController,
     SalesReportController,
     InventoryReportController,
     FinancialReportController,
@@ -10,32 +11,73 @@ use App\Http\Controllers\Reports\{
     DeliveryReportController
 };
 
+// ==========================================
+// ACCOUNTING REPORTS 
+// ==========================================
+Route::prefix('accounting/reports')->name('accounting.reports.')->group(function () {
+    Route::get('/', [AccountingReportController::class, 'index'])->name('index');
+    Route::get('trial-balance', [AccountingReportController::class, 'trialBalance'])->name('trial-balance');
+    Route::get('profit-loss', [AccountingReportController::class, 'profitLoss'])->name('profit-loss');
+    Route::get('balance-sheet', [AccountingReportController::class, 'balanceSheet'])->name('balance-sheet');
+    Route::get('general-ledger', [AccountingReportController::class, 'generalLedger'])->name('general-ledger');
+    Route::get('account-statement', [AccountingReportController::class, 'accountStatement'])->name('account-statement');
+});
+
+// ==========================================
+// OTHER REPORTS 
+// ==========================================
 Route::prefix('reports')->name('reports.')->group(function () {
 
-    // Sales Reports
-    Route::get('sales', [SalesReportController::class, 'index'])->name('sales.index');
-    Route::get('sales/daily', [SalesReportController::class, 'daily'])->name('sales.daily');
-    Route::get('sales/item-wise', [SalesReportController::class, 'itemWise'])->name('sales.item-wise');
-    Route::get('sales/waiter-wise', [SalesReportController::class, 'waiterWise'])->name('sales.waiter-wise');
-    Route::get('sales/export', [SalesReportController::class, 'export'])->name('sales.export');
+    // ================= SALES =================
+    Route::prefix('sales')->name('sales.')->group(function () {
+        Route::get('/', [SalesReportController::class, 'index'])->name('index');
+        Route::get('daily', [SalesReportController::class, 'daily'])->name('daily');
+        Route::get('item-wise', [SalesReportController::class, 'itemWise'])->name('item-wise');
+        Route::get('waiter-wise', [SalesReportController::class, 'waiterWise'])->name('waiter-wise');
+        Route::get('discount', [SalesReportController::class, 'discount'])->name('discount');
+        Route::get('customer', [SalesReportController::class, 'customer'])->name('customer');
+        Route::get('hourly', [SalesReportController::class, 'hourly'])->name('hourly');
+        Route::get('export', [SalesReportController::class, 'export'])->name('export');
+        Route::get('discount-export', [SalesReportController::class, 'discountExport'])->name('discount-export');
+        Route::get('customer-export', [SalesReportController::class, 'customerExport'])->name('customer-export');
+    });
 
-    // Inventory Reports
-    Route::get('inventory/stock', [InventoryReportController::class, 'stock'])->name('inventory.stock');
-    Route::get('inventory/wastage', [InventoryReportController::class, 'wastage'])->name('inventory.wastage');
-    Route::get('inventory/export', [InventoryReportController::class, 'export'])->name('inventory.export');
+    // ================= INVENTORY =================
+    Route::prefix('inventory')->name('inventory.')->group(function () {
+        Route::get('stock', [InventoryReportController::class, 'stock'])->name('stock');
+        Route::get('wastage', [InventoryReportController::class, 'wastage'])->name('wastage');
+        Route::get('stock-movement', [InventoryReportController::class, 'stockMovement'])->name('stock-movement');
+        Route::get('export', [InventoryReportController::class, 'export'])->name('export');
+        Route::get('wastage-export', [InventoryReportController::class, 'wastageExport'])->name('wastage-export');
+    });
 
-    // Financial Reports
-    Route::get('financial/profit-loss', [FinancialReportController::class, 'profitLoss'])->name('financial.profit-loss');
-    Route::get('financial/vat', [FinancialReportController::class, 'vat'])->name('financial.vat');
-    Route::get('financial/export', [FinancialReportController::class, 'export'])->name('financial.export');
+    // ================= FINANCIAL =================
+    Route::prefix('financial')->name('financial.')->group(function () {
+        Route::get('profit-loss', [FinancialReportController::class, 'profitLoss'])->name('profit-loss');
+        Route::get('vat', [FinancialReportController::class, 'vat'])->name('vat');
+        Route::get('payment-methods', [FinancialReportController::class, 'paymentMethods'])->name('payment-methods');
+        Route::get('export', [FinancialReportController::class, 'export'])->name('export');
+        Route::get('payment-methods-export', [FinancialReportController::class, 'paymentMethodsExport'])->name('payment-methods-export');
+    });
 
-    // Staff Reports
-    Route::get('staff/performance', [StaffReportController::class, 'performance'])->name('staff.performance');
-    Route::get('staff/attendance', [StaffReportController::class, 'attendance'])->name('staff.attendance');
+    // ================= STAFF =================
+    Route::prefix('staff')->name('staff.')->group(function () {
+        Route::get('performance', [StaffReportController::class, 'performance'])->name('performance');
+        Route::get('attendance', [StaffReportController::class, 'attendance'])->name('attendance');
+        Route::get('performance-export', [StaffReportController::class, 'performanceExport'])->name('performance-export');
+        Route::get('attendance-export', [StaffReportController::class, 'attendanceExport'])->name('attendance-export');
+    });
 
-    // Kitchen Reports
-    Route::get('kitchen/performance', [KitchenReportController::class, 'performance'])->name('kitchen.performance');
+    // ================= KITCHEN =================
+    Route::prefix('kitchen')->name('kitchen.')->group(function () {
+        Route::get('performance', [KitchenReportController::class, 'performance'])->name('performance');
+        Route::get('performance-export', [KitchenReportController::class, 'performanceExport'])->name('performance-export');
+    });
 
-    // Delivery Reports
-    Route::get('delivery/performance', [DeliveryReportController::class, 'performance'])->name('delivery.performance');
+    // ================= DELIVERY =================
+    Route::prefix('delivery')->name('delivery.')->group(function () {
+        Route::get('performance', [DeliveryReportController::class, 'performance'])->name('performance');
+        Route::get('performance-export', [DeliveryReportController::class, 'performanceExport'])->name('performance-export');
+    });
+
 });

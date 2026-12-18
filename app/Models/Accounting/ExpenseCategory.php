@@ -3,6 +3,7 @@
 namespace App\Models\Accounting;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Traits\HasStatus;
 
 class ExpenseCategory extends Model
@@ -18,8 +19,8 @@ class ExpenseCategory extends Model
         'is_active' => 'boolean',
     ];
 
-    public function expenses()
+    public function expenses(): HasMany
     {
-        return $this->hasMany(Expense::class);
+        return $this->hasMany(Expense::class, 'expense_category_id');
     }
 }

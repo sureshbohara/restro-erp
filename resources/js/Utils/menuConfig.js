@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Building2, Users, FileText, ArrowLeftRight, MapPin, Layers, UserCheck, Handshake, PhoneCall, FileSpreadsheet, ShoppingCart, PackageCheck, DollarSign, Receipt, CreditCard, Wallet, Settings, ShieldCheck, Bell, Calendar, Banknote, Hash, Percent, Clock, History, FolderTree, UserCog, Shield, FileCheck, Package, Store, CalendarDays, Database, Warehouse, ShoppingBag, CheckCircle, Wallet2, TrendingUp, ReceiptText, BarChart3, BookOpen, Scale, ChefHat, UtensilsCrossed, QrCode, Truck, AlertTriangle, Monitor, MessageSquare, Megaphone,
+  LayoutDashboard, Building2, Users, FileText, ArrowLeftRight, MapPin, Layers, UserCheck, Handshake, PhoneCall, FileSpreadsheet, ShoppingCart, PackageCheck, DollarSign, Receipt, CreditCard, Wallet, Settings, ShieldCheck, Bell, Calendar, Banknote, Hash, Percent, Clock, History, FolderTree, UserCog, Shield, FileCheck, Package, Store, CalendarDays, Database, Warehouse, ShoppingBag, CheckCircle, Wallet2, TrendingUp, ReceiptText, BarChart3, BookOpen, Scale, ChefHat, UtensilsCrossed, QrCode, Truck, AlertTriangle, Monitor, MessageSquare, Megaphone, Calculator,
 } from 'lucide-react';
 
 export const menuItems = [
@@ -19,29 +19,14 @@ export const menuItems = [
       { name: 'Order Transfers', href: 'order.order-transfers.index', icon: ArrowLeftRight, permission: 'view_orders' },
     ],
   },
-   {
+  {
     name: 'Kitchen (KDS)',
     icon: ChefHat,
     permission: 'view_kitchen',
     children: [
-      { 
-        name: 'Kitchen Display', 
-        href: 'kitchen.kds.index', 
-        icon: Monitor, 
-        permission: 'view_kitchen' 
-      },
-      { 
-        name: 'Preparation Counters', 
-        href: 'kitchen.preparation-counters.index', 
-        icon: Layers, 
-        permission: 'view_kitchen' 
-      },
-      { 
-        name: 'Kitchen Orders (KOT)', 
-        href: 'kitchen.kitchen-orders.index', 
-        icon: FileCheck, 
-        permission: 'view_kitchen' 
-      },
+      { name: 'Kitchen Display', href: 'kitchen.kds.index', icon: Monitor, permission: 'view_kitchen' },
+      { name: 'Preparation Counters', href: 'kitchen.preparation-counters.index', icon: Layers, permission: 'view_kitchen' },
+      { name: 'Kitchen Orders (KOT)', href: 'kitchen.kitchen-orders.index', icon: FileCheck, permission: 'view_kitchen' },
     ],
   },
   {
@@ -68,19 +53,19 @@ export const menuItems = [
     ],
   },
   {
-   name: 'Inventory & Recipe',
-      icon: Warehouse,
-      permission: 'view_inventory',
-      children: [
-          { name: 'Stock Overview', href: 'inventory.transactions.stock', icon: Package, permission: 'view_inventory' },
-          { name: 'Raw Materials (Items)', href: 'inventory.items.index', icon: ShoppingBag, permission: 'view_inventory' },
-          { name: 'Stores / Warehouses', href: 'inventory.stores.index', icon: Building2, permission: 'view_inventory' },
-          { name: 'Stock Transfers', href: 'inventory.stock-transfers.index', icon: ArrowLeftRight, permission: 'view_inventory' },
-          { name: 'Transactions', href: 'inventory.transactions.index', icon: FileText },
-          { name: 'Stock Adjustments', href: 'inventory.stock-adjustments.index', icon: FileCheck, permission: 'view_inventory' },
-          { name: 'Wastage / Damage', href: 'inventory.wastages.index', icon: AlertTriangle, permission: 'view_inventory' },
-          { name: 'Recipes & Costing', href: 'recipe.recipes.index', icon: FileSpreadsheet, permission: 'view_inventory' },
-      ],
+    name: 'Inventory & Recipe',
+    icon: Warehouse,
+    permission: 'view_inventory',
+    children: [
+      { name: 'Stock Overview', href: 'inventory.transactions.stock', icon: Package, permission: 'view_inventory' },
+      { name: 'Raw Materials (Items)', href: 'inventory.items.index', icon: ShoppingBag, permission: 'view_inventory' },
+      { name: 'Stores / Warehouses', href: 'inventory.stores.index', icon: Building2, permission: 'view_inventory' },
+      { name: 'Stock Transfers', href: 'inventory.stock-transfers.index', icon: ArrowLeftRight, permission: 'view_inventory' },
+      { name: 'Transactions', href: 'inventory.transactions.index', icon: FileText, permission: 'view_inventory' },
+      { name: 'Stock Adjustments', href: 'inventory.stock-adjustments.index', icon: FileCheck, permission: 'view_inventory' },
+      { name: 'Wastage / Damage', href: 'inventory.wastages.index', icon: AlertTriangle, permission: 'view_inventory' },
+      { name: 'Recipes & Costing', href: 'recipe.recipes.index', icon: FileSpreadsheet, permission: 'view_inventory' },
+    ],
   },
   {
     name: 'CRM (Customers)',
@@ -127,18 +112,19 @@ export const menuItems = [
       { name: 'Goods Receipts (GRN)', href: 'purchase.grns.index', icon: PackageCheck, permission: 'view_goods_receipts' },
     ],
   },
-   {
-      name: 'Reports & Analytics',
-      icon: BarChart3,
-      permission: 'view_reports',
-      children: [
-          { name: 'Sales Reports', href: 'reports.sales.index', icon: TrendingUp, permission: 'view_reports' },
-          { name: 'Inventory Report', href: 'reports.inventory.stock', icon: Warehouse, permission: 'view_reports' },
-          { name: 'Financial Report', href: 'reports.financial.profit-loss', icon: ReceiptText, permission: 'view_reports' },
-          { name: 'Staff Report', href: 'reports.staff.performance', icon: UserCheck, permission: 'view_reports' },
-          { name: 'Kitchen Report', href: 'reports.kitchen.performance', icon: ChefHat, permission: 'view_reports' },
-          { name: 'Delivery Report', href: 'reports.delivery.performance', icon: Truck, permission: 'view_reports' },
-      ],
+  {
+    name: 'Reports & Analytics',
+    icon: BarChart3,
+    permission: 'view_reports',
+    children: [
+      { name: 'Sales Reports', href: 'reports.sales.index', icon: TrendingUp, permission: 'view_reports' },
+      { name: 'Inventory Report', href: 'reports.inventory.stock', icon: Warehouse, permission: 'view_reports' },
+      { name: 'Financial Report', href: 'reports.financial.profit-loss', icon: ReceiptText, permission: 'view_reports' },
+      { name: 'Staff Report', href: 'reports.staff.performance', icon: UserCheck, permission: 'view_reports' },
+      { name: 'Kitchen Report', href: 'reports.kitchen.performance', icon: ChefHat, permission: 'view_reports' },
+      { name: 'Delivery Report', href: 'reports.delivery.performance', icon: Truck, permission: 'view_reports' },
+      { name: 'Accounting Reports', href: 'accounting.reports.index', icon: BarChart3, permission: 'view_reports' },
+    ],
   },
   {
     name: 'Organization & HR',
@@ -165,6 +151,20 @@ export const menuItems = [
       { name: 'Locations', href: 'master.locations.index', icon: MapPin, permission: 'view_locations' },
       { name: 'Number Sequences', href: 'master.number-sequences.index', icon: Hash, permission: 'view_number_sequences' },
       { name: 'System Settings', href: 'master.settings.index', icon: Settings, permission: 'manage_settings' },
+    ],
+  },
+  {
+    name: 'Accounting & Finance',
+    icon: Calculator,
+    permission: 'view_accounting',
+    children: [
+      { name: 'Chart of Accounts', href: 'accounting.accounts.index', icon: FolderTree, permission: 'view_accounts' },
+      { name: 'Bank Accounts', href: 'accounting.bank-accounts.index', icon: Building2, permission: 'view_accounts' },
+      { name: 'Opening Balances', href: 'accounting.opening-balances.index', icon: Wallet2, permission: 'view_accounts' },
+      { name: 'Journal Entries', href: 'accounting.journal-entries.index', icon: FileSpreadsheet, permission: 'view_journal_entries' },
+      { name: 'Expenses', href: 'accounting.expenses.index', icon: Wallet, permission: 'view_expenses' },
+      { name: 'Financial Periods', href: 'accounting.financial-periods.index', icon: CalendarDays, permission: 'view_financial_periods' },
+      
     ],
   },
   {

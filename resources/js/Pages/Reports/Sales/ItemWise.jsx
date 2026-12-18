@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { Calendar, Package, TrendingUp, BarChart3, Users } from 'lucide-react';
+import { Calendar, Package, TrendingUp } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
 import ReportTabs from '@/Components/Reports/ReportTabs';
+import { salesTabs } from '@/Utils/reportTabs';
 import { formatCurrency } from '@/Utils/date';
 
 export default function ItemWiseSales({ filters = {}, items = [] }) {
@@ -17,13 +18,6 @@ export default function ItemWiseSales({ filters = {}, items = [] }) {
             preserveScroll: true,
         });
     };
-
-    const tabs = [
-        { label: 'Overview', href: 'reports.sales.index', icon: BarChart3 },
-        { label: 'Daily', href: 'reports.sales.daily', icon: Calendar },
-        { label: 'Item-wise', href: 'reports.sales.item-wise', icon: Package },
-        { label: 'Waiter-wise', href: 'reports.sales.waiter-wise', icon: Users },
-    ];
 
     const totalRevenue = items.reduce((sum, item) => sum + item.total_revenue, 0);
     const totalQty = items.reduce((sum, item) => sum + item.total_qty, 0);
@@ -43,26 +37,35 @@ export default function ItemWiseSales({ filters = {}, items = [] }) {
                     ]}
                 />
 
-                <ReportTabs tabs={tabs} />
+                <ReportTabs tabs={salesTabs} />
 
-          
                 <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-4">
                     <div className="flex flex-col sm:flex-row gap-3 items-end">
                         <div className="flex-1">
                             <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">From</label>
-                            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="inputClass" />
+                            <input
+                                type="date"
+                                value={from}
+                                onChange={(e) => setFrom(e.target.value)}
+                                className="inputClass"
+                            />
                         </div>
                         <div className="flex-1">
                             <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">To</label>
-                            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="inputClass" />
+                            <input
+                                type="date"
+                                value={to}
+                                onChange={(e) => setTo(e.target.value)}
+                                className="inputClass"
+                            />
                         </div>
                         <Button onClick={applyFilters} variant="primary" className="py-3">
-                            <Calendar className="w-4 h-4 mr-2" /> Apply
+                            <Calendar className="w-4 h-4 mr-2" />
+                            Apply
                         </Button>
                     </div>
                 </div>
 
-                {/* Summary */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-5">
                         <Package className="w-5 h-5 text-blue-600 mb-2" />
@@ -72,7 +75,9 @@ export default function ItemWiseSales({ filters = {}, items = [] }) {
                     <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-5">
                         <TrendingUp className="w-5 h-5 text-emerald-600 mb-2" />
                         <p className="text-sm text-gray-500">Total Revenue</p>
-                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{formatCurrency(totalRevenue)}</h3>
+                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+                            {formatCurrency(totalRevenue)}
+                        </h3>
                     </div>
                     <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-5">
                         <Package className="w-5 h-5 text-violet-600 mb-2" />
@@ -81,7 +86,6 @@ export default function ItemWiseSales({ filters = {}, items = [] }) {
                     </div>
                 </div>
 
-                {/* Items Table */}
                 <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 overflow-hidden">
                     <div className="p-6 border-b border-gray-100 dark:border-slate-700">
                         <h2 className="text-lg font-bold text-gray-900 dark:text-white">Items Performance</h2>
@@ -113,11 +117,21 @@ export default function ItemWiseSales({ filters = {}, items = [] }) {
                                                     {idx + 1}
                                                 </div>
                                             </td>
-                                            <td className="py-3 px-6 font-mono text-sm text-gray-700 dark:text-gray-300">{item.sku || '—'}</td>
-                                            <td className="py-3 px-6 text-sm font-medium text-gray-900 dark:text-white">{item.name}</td>
-                                            <td className="py-3 px-6 text-right text-sm font-bold text-gray-900 dark:text-white">{item.total_qty}</td>
-                                            <td className="py-3 px-6 text-right text-sm text-gray-600 dark:text-gray-400">{item.order_count}</td>
-                                            <td className="py-3 px-6 text-right text-sm font-semibold text-emerald-600">{formatCurrency(item.total_revenue)}</td>
+                                            <td className="py-3 px-6 font-mono text-sm text-gray-700 dark:text-gray-300">
+                                                {item.sku || '—'}
+                                            </td>
+                                            <td className="py-3 px-6 text-sm font-medium text-gray-900 dark:text-white">
+                                                {item.name}
+                                            </td>
+                                            <td className="py-3 px-6 text-right text-sm font-bold text-gray-900 dark:text-white">
+                                                {item.total_qty}
+                                            </td>
+                                            <td className="py-3 px-6 text-right text-sm text-gray-600 dark:text-gray-400">
+                                                {item.order_count}
+                                            </td>
+                                            <td className="py-3 px-6 text-right text-sm font-semibold text-emerald-600">
+                                                {formatCurrency(item.total_revenue)}
+                                            </td>
                                         </tr>
                                     ))
                                 ) : (

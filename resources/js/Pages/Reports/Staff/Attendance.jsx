@@ -1,54 +1,42 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-    Calendar,
-    UserCheck,
-    CheckCircle2,
-    XCircle,
-    Clock,
-    BarChart3,
-    Download,
-    TrendingUp,
-    AlertTriangle,
+    Calendar, UserCheck, CheckCircle2, XCircle,
+    Clock, Download, TrendingUp, AlertTriangle,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
 import ReportTabs from '@/Components/Reports/ReportTabs';
+import { staffTabs } from '@/Utils/reportTabs';
 
 export default function AttendanceReport({ filters = {}, staff = [] }) {
-    const [month, setMonth] = useState(filters.month || new Date().toISOString().slice(0, 7));
-
-    const tabs = [
-        { label: 'Performance', href: 'reports.staff.performance', icon: BarChart3 },
-        { label: 'Attendance', href: 'reports.staff.attendance', icon: Calendar },
-    ];
+    const [month, setMonth] = useState(
+        filters.month || new Date().toISOString().slice(0, 7)
+    );
 
     const applyFilter = () => {
-        router.get(
-            route('reports.staff.attendance'),
-            { month },
-            { preserveState: true, preserveScroll: true }
-        );
-    };
-
-    const handleExport = () => {
-        router.get(route('reports.staff.attendance-export'), { month });
+        router.get(route('reports.staff.attendance'), { month }, {
+            preserveState: true,
+            preserveScroll: true,
+        });
     };
 
     // Calculate totals
     const totals = staff.reduce(
         (acc, member) => ({
             present: acc.present + (member.present || 0),
-            absent: acc.absent + (member.absent || 0),
-            late: acc.late + (member.late || 0),
-            leave: acc.leave + (member.leave || 0),
+            absent:  acc.absent  + (member.absent  || 0),
+            late:    acc.late    + (member.late    || 0),
+            leave:   acc.leave   + (member.leave   || 0),
         }),
         { present: 0, absent: 0, late: 0, leave: 0 }
     );
 
     const totalDays = totals.present + totals.absent + totals.late + totals.leave;
-    const attendanceRate = totalDays > 0 ? Math.round((totals.present / totalDays) * 100) : 0;
+    const attendanceRate = totalDays > 0
+        ? Math.round((totals.present / totalDays) * 100)
+        : 0;
 
     return (
         <AppLayout>
@@ -65,14 +53,16 @@ export default function AttendanceReport({ filters = {}, staff = [] }) {
                             { label: 'Staff Reports', href: '#' },
                         ]}
                     />
-                    <Button onClick={handleExport} variant="primary">
-                        <Download className="w-4 h-4 mr-2" />
+                    <Link
+                        href={route('reports.staff.attendance-export', { month })}
+                        className="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium"
+                    >
+                        <Download className="w-4 h-4" />
                         Export CSV
-                    </Button>
+                    </Link>
                 </div>
 
-                {/* Tabs */}
-                <ReportTabs tabs={tabs} />
+                <ReportTabs tabs={staffTabs} />
 
                 {/* Filter */}
                 <div className="card p-4">
@@ -93,6 +83,7 @@ export default function AttendanceReport({ filters = {}, staff = [] }) {
                     </div>
                 </div>
 
+                {/* Stat Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     <div className="card p-5">
                         <div className="flex items-center justify-between mb-3">
@@ -173,9 +164,7 @@ export default function AttendanceReport({ filters = {}, staff = [] }) {
                                 <tr>
                                     <th className="table-th">Staff</th>
                                     <th className="table-th">Designation</th>
-                                    <th className="table-th text-center text-emerald-600 dark:text-emerald-400">
-                                        Present
-                                    </th>
+                                    <th className="table-th text-center text-emerald-600 dark:text-emerald-400">Present</th>
                                     <th className="table-th text-center text-red-600 dark:text-red-400">Absent</th>
                                     <th className="table-th text-center text-amber-600 dark:text-amber-400">Late</th>
                                     <th className="table-th text-center text-blue-600 dark:text-blue-400">Leave</th>
@@ -188,10 +177,9 @@ export default function AttendanceReport({ filters = {}, staff = [] }) {
                                     staff.map((member) => {
                                         const memberTotal =
                                             member.present + member.absent + member.late + member.leave;
-                                        const memberRate =
-                                            memberTotal > 0
-                                                ? Math.round((member.present / memberTotal) * 100)
-                                                : 0;
+                                        const memberRate = memberTotal > 0
+                                            ? Math.round((member.present / memberTotal) * 100)
+                                            : 0;
 
                                         return (
                                             <tr key={member.id} className="table-row-hover">
@@ -228,15 +216,13 @@ export default function AttendanceReport({ filters = {}, staff = [] }) {
                                                     {memberTotal}
                                                 </td>
                                                 <td className="table-td text-right">
-                                                    <span
-                                                        className={`inline-flex items-center px-2 py-1 text-xs font-bold rounded-full ${
-                                                            memberRate >= 90
-                                                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-                                                                : memberRate >= 75
-                                                                ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400'
-                                                                : 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400'
-                                                        }`}
-                                                    >
+                                                    <span className={`inline-flex items-center px-2 py-1 text-xs font-bold rounded-full ${
+                                                        memberRate >= 90
+                                                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
+                                                            : memberRate >= 75
+                                                            ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400'
+                                                            : 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400'
+                                                    }`}>
                                                         {memberRate}%
                                                     </span>
                                                 </td>

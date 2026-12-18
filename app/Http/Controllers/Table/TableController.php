@@ -15,21 +15,18 @@ class TableController extends Controller
 
     public function index(Request $request)
     {
-        $branchId = auth()->user()->branch_id ?? 1;
-
+        $branchId = auth()->user()->staff?->branch_id ?? 1;
         return Inertia::render('Table/Tables/Index', [
             'tables'   => $this->service->getAll($request->all()),
             'filters'  => $request->only(['search', 'floor_id', 'status']),
             'floors'   => $this->service->getFloors($branchId),
             'sections' => $this->service->getSections($branchId), 
-        ])->with('fresh', true);
+        ]);
     }
-
-
 
     public function liveStatus(Request $request)
     {
-        $branchId = auth()->user()->branch_id ?? 1;
+        $branchId = auth()->user()->staff?->branch_id ?? 1;
 
         return Inertia::render('Table/Tables/LiveStatus', [
             'layout' => $this->service->getLiveStatus($branchId),
@@ -39,7 +36,7 @@ class TableController extends Controller
     public function store(TableRequest $request)
     {
         $data = $request->validated();
-        $data['branch_id'] = auth()->user()->branch_id ?? 1;
+        $data['branch_id'] = auth()->user()->staff?->branch_id ?? 1;
 
         $this->service->create($data);
         return back()->with('success', 'Table created successfully.');

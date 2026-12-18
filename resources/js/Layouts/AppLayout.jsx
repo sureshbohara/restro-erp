@@ -13,7 +13,7 @@ export default function AppLayout({ children }) {
         return false;
     });
 
-    // Sync collapse state
+
     useEffect(() => {
         const handleStorage = () => {
             setSidebarCollapsed(localStorage.getItem('sidebar_collapsed') === 'true');

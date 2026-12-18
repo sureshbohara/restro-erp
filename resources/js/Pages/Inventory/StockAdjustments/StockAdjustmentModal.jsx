@@ -51,18 +51,7 @@ export default function StockAdjustmentModal({ isOpen, onClose, stores = [], ite
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Create Stock Adjustment" size="xl">
             <form onSubmit={submit} className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg">
-                    <div className="flex items-center gap-3">
-                        <FileCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                        <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                            Record physical stock count and adjust inventory levels.
-                        </p>
-                    </div>
-                    <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
-
+               
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormInput
                         label="Store"

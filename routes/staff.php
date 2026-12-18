@@ -32,6 +32,7 @@ Route::prefix('staff')->name('staff.')->middleware(['auth'])->group(function () 
     // Payrolls 
     Route::resource('payrolls', PayrollController::class);
     Route::post('payrolls/generate', [PayrollController::class, 'generate'])->name('payrolls.generate');
+    Route::post('payrolls/{payroll}/approve', [PayrollController::class, 'approve'])->name('payrolls.approve');
     Route::post('payrolls/{payroll}/mark-paid', [PayrollController::class, 'markPaid'])->name('payrolls.mark-paid');
 
     // Tips
